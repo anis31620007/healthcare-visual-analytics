@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Healthcare Visual Analytics</title>
+
+  <link rel="stylesheet" href="./css/main.css" />
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">H</div>
+        <div>
+          <div class="brand-title">Healthcare VA</div>
+          <div class="brand-sub">TP Infovis • D3 + ArcGIS</div>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-title">Filtres</div>
+        <div id="selection" class="chip chip-muted">Filtre actif: Aucun</div>
+        <div class="hint">Clique sur une barre pour filtrer.</div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-title">Statut</div>
+        <div class="kpi">
+          <div class="kpi-label">Lignes après filtre</div>
+          <div id="kpi-rows" class="kpi-value">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Dataset chargé</div>
+          <div id="kpi-total" class="kpi-value">—</div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>v1 • Data Prep + Visualisations</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Visual analytics sur des données de santé (D3.js + ArcGIS)</p>
+        </div>
+      </header>
+
+      <!-- Tabs -->
+      <nav class="tabs" aria-label="Navigation">
+        <button class="tab active" data-view="view-overview">Overview</button>
+        <button class="tab" data-view="view-conditions">Conditions</button>
+        <button class="tab" data-view="view-billing">Billing</button>
+        <button class="tab" data-view="view-demographics">Demographics</button>
+        <button class="tab" data-view="view-map">Map</button>
+      </nav>
+
+      <!-- Views -->
+      <section id="view-overview" class="view active">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Distribution • Test Results</div>
+              <div class="card-sub">Hover = détails • Click = filtre</div>
+            </div>
+            <button id="btn-reset" class="btn">Réinitialiser</button>
+          </div>
+          <div id="chart-test-results" class="chart"></div>
+        </article>
+      </section>
+
+      <section id="view-conditions" class="view">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Medical Conditions vs Test Results</div>
+              <div class="card-sub">Top 10 • Empilé par catégorie</div>
+            </div>
+          </div>
+          <div id="chart-conditions" class="chart"></div>
+        </article>
+      </section>
+
+      <section id="view-billing" class="view">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Billing Amount Analysis</div>
+              <div class="card-sub">Histogramme / Boxplot</div>
+            </div>
+          </div>
+          <div id="chart-billing" class="chart"></div>
+        </article>
+      </section>
+
+      <section id="view-demographics" class="view">
+  <div class="grid-2">
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Age Groups</div>
+          <div class="card-sub">Distribution des tranches d’âge</div>
+        </div>
+      </div>
+      <div id="chart-agegroup" class="chart"></div>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Gender</div>
+          <div class="card-sub">Répartition par sexe</div>
+        </div>
+      </div>
+      <div id="chart-gender" class="chart"></div>
+    </article>
+  </div>
+</section>
+
+      <section id="view-map" class="view">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Hospitals Map (ArcGIS)</div>
+              <div class="card-sub">Clique sur un hôpital → update charts</div>
+            </div>
+          </div>
+          <div id="map" class="chart" style="min-height:520px;"></div>
+        </article>
+      </section>
+
+    </main>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
