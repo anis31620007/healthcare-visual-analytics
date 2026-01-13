@@ -64,9 +64,9 @@ export function renderConditionsStackedBar({
 
   // Couleurs (clair bleu/vert + neutre)
   const colors = new Map([
-    ["Normal", "#1f6feb"],        // bleu
-    ["Abnormal", "#12b981"],      // vert
-    ["Inconclusive", "rgba(31,111,235,0.35)"] // bleu clair
+    ["Normal", "#12b981"],        // bleu
+    ["Abnormal", "#ef4444"],      // vert
+    ["Inconclusive", "#f59e0b"] // bleu clair
   ]);
 
   // Grille légère

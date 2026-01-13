@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Healthcare Visual Analytics</title>
 
+  <link rel="stylesheet" href="https://js.arcgis.com/4.28/esri/themes/light/main.css" />
   <link rel="stylesheet" href="./css/main.css" />
+  
   <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://js.arcgis.com/4.28/"></script>
 </head>
 
 <body>
@@ -22,8 +25,39 @@
 
       <div class="side-card">
         <div class="side-title">Filtres</div>
-        <div id="selection" class="chip chip-muted">Filtre actif: Aucun</div>
-        <div class="hint">Clique sur une barre pour filtrer.</div>
+        
+        <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 12px;">
+          <div>
+            <label style="font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; font-weight: 600;">
+              Tranche d'âge
+            </label>
+            <select id="filter-age" class="filter-select" style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--stroke); background: white; font-size: 13px;">
+              <option value="">Toutes les tranches</option>
+              <option value="0–18">0–18 ans</option>
+              <option value="19–40">19–40 ans</option>
+              <option value="41–65">41–65 ans</option>
+              <option value="65+">65+ ans</option>
+            </select>
+          </div>
+          
+          <div>
+            <label style="font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; font-weight: 600;">
+              Résultat test
+            </label>
+            <select id="filter-state" class="filter-select" style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--stroke); background: white; font-size: 13px;">
+              <option value="">Tous les résultats</option>
+              <option value="Normal">Normal</option>
+              <option value="Abnormal">Anormal</option>
+              <option value="Inconclusive">Inconclusif</option>
+            </select>
+          </div>
+
+          <div id="selected-hospital-info" style="font-size: 12px; color: var(--primary); font-weight: bold; display: none;">
+            Hôpital: <span id="current-hospital-name">-</span>
+          </div>
+        </div>
+        
+        <div class="hint" style="margin-top: 14px;">Les filtres sont cumulatifs</div>
       </div>
 
       <div class="side-card">
@@ -51,7 +85,6 @@
         </div>
       </header>
 
-      <!-- Tabs -->
       <nav class="tabs" aria-label="Navigation">
         <button class="tab active" data-view="view-overview">Overview</button>
         <button class="tab" data-view="view-conditions">Conditions</button>
@@ -60,7 +93,6 @@
         <button class="tab" data-view="view-map">Map</button>
       </nav>
 
-      <!-- Views -->
       <section id="view-overview" class="view active">
         <article class="card">
           <div class="card-head">
@@ -99,28 +131,28 @@
       </section>
 
       <section id="view-demographics" class="view">
-  <div class="grid-2">
-    <article class="card">
-      <div class="card-head">
-        <div>
-          <div class="card-title">Age Groups</div>
-          <div class="card-sub">Distribution des tranches d’âge</div>
-        </div>
-      </div>
-      <div id="chart-agegroup" class="chart"></div>
-    </article>
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Age Groups</div>
+                <div class="card-sub">Distribution des tranches d'âge</div>
+              </div>
+            </div>
+            <div id="chart-agegroup" class="chart"></div>
+          </article>
 
-    <article class="card">
-      <div class="card-head">
-        <div>
-          <div class="card-title">Gender</div>
-          <div class="card-sub">Répartition par sexe</div>
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Gender</div>
+                <div class="card-sub">Répartition par sexe</div>
+              </div>
+            </div>
+            <div id="chart-gender" class="chart"></div>
+          </article>
         </div>
-      </div>
-      <div id="chart-gender" class="chart"></div>
-    </article>
-  </div>
-</section>
+      </section>
 
       <section id="view-map" class="view">
         <article class="card">
@@ -130,10 +162,9 @@
               <div class="card-sub">Clique sur un hôpital → update charts</div>
             </div>
           </div>
-          <div id="map" class="chart" style="min-height:520px;"></div>
+          <div id="map" style="height: 600px; width: 100%; border-radius: 8px; overflow: hidden;"></div>
         </article>
       </section>
-
     </main>
   </div>
 

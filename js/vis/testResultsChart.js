@@ -76,10 +76,32 @@ export function renderTestResultsChart({
   svg.selectAll(".domain")
     .attr("stroke", "#e6eef9");
 
-  // Couleurs
-  const base = "#1f6feb";       // bleu
-  const highlight = "#12b981";  // vert
-  const dim = "rgba(31,111,235,0.30)";
+  // COULEURS SIGNIFICATIVES MODIFIÉES
+const colors = {
+  "Normal": "#22c55e",        // Vert médical doux
+  "Abnormal": "#ef4444",      // Rouge clair maîtrisé
+  "Inconclusive": "#f59e0b"   // Orange ambré (meilleur que jaune)
+};
+
+
+  // Fonction pour obtenir la couleur
+  const getColor = (key, isSelected, isHighlighted = false) => {
+    const baseColor = colors[key] || "#1f6feb";
+    
+    if (selectedCategory) {
+      if (key === selectedCategory) {
+        // Catégorie sélectionnée - plus saturée
+        return isHighlighted ? d3.color(baseColor).brighter(0.2) : baseColor;
+      } else {
+        // Catégories non sélectionnées - plus transparentes
+        const dimColor = d3.color(baseColor).copy({opacity: 0.25});
+        return dimColor.toString();
+      }
+    }
+    
+    // Pas de filtre - couleur normale
+    return isHighlighted ? d3.color(baseColor).brighter(0.15) : baseColor;
+  };
 
   // Bars
   const bars = svg.append("g");
@@ -95,11 +117,10 @@ export function renderTestResultsChart({
     .attr("height", 0)
     .attr("rx", 10)
     .attr("ry", 10)
-    .attr("fill", d => {
-      if (selectedCategory) return (d.key === selectedCategory) ? highlight : dim;
-      return base;
-    })
-    .attr("opacity", d => !selectedCategory ? 1 : (d.key === selectedCategory ? 1 : 0.28))
+    .attr("fill", d => getColor(d.key, selectedCategory === d.key))
+    .attr("stroke", d => d3.color(getColor(d.key, selectedCategory === d.key)).darker(0.1).toString())
+    .attr("stroke-width", 1.5)
+    .attr("opacity", d => !selectedCategory ? 1 : (d.key === selectedCategory ? 1 : 0.4))
     .style("cursor", "pointer");
 
   // Animation d'entrée
@@ -117,8 +138,18 @@ export function renderTestResultsChart({
         .style("left", (mx + 12) + "px")
         .style("top", (my + 12) + "px")
         .html(`<strong>${d.key}</strong>Patients: ${d.value}`);
+      
+      // Survol - éclaircir la couleur
+      d3.select(event.currentTarget)
+        .attr("fill", getColor(d.key, selectedCategory === d.key, true))
+        .attr("stroke", d3.color(getColor(d.key, selectedCategory === d.key, true)).darker(0.2).toString());
     })
-    .on("mouseleave", () => tooltip.style("display", "none"))
+    .on("mouseleave", (event, d) => {
+      tooltip.style("display", "none");
+      d3.select(event.currentTarget)
+        .attr("fill", getColor(d.key, selectedCategory === d.key))
+        .attr("stroke", d3.color(getColor(d.key, selectedCategory === d.key)).darker(0.1).toString());
+    })
     .on("click", (event, d) => {
       const next = (selectedCategory === d.key) ? null : d.key;
       onSelectCategory(next);
@@ -141,4 +172,6 @@ export function renderTestResultsChart({
     .attr("opacity", 0.8)
     .attr("fill", "#5a6b86")
     .text("Catégorie (Test Results)");
+
+
 }

@@ -163,9 +163,14 @@ export function renderGenderDonut({
   const g = svg.append("g")
     .attr("transform", `translate(${width / 2},${height / 2})`);
 
-  const color = d3.scaleOrdinal()
-    .domain(counts.map(d => d.key))
-    .range(["#1f6feb", "#12b981", "rgba(31,111,235,0.35)", "rgba(18,185,129,0.35)"]);
+ const color = d3.scaleOrdinal()
+  .domain(["Male", "Female", "Other", "Unknown"])
+  .range([
+    "#1f6feb",   // Male → bleu
+    "#e83e8c",   // Female → rose
+    "#9aa4b2",   // Other → gris
+    "#cbd5e1"    // Unknown → gris clair
+  ]);
 
   const pie = d3.pie().value(d => d.value);
   const arc = d3.arc().innerRadius(r * 0.62).outerRadius(r);

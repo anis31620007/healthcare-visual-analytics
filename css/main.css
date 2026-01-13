@@ -227,3 +227,21 @@ body{
   .grid-2{ grid-template-columns: 1fr; }
 }
 
+/* Styles pour les nouveaux filtres */
+.filter-select {
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.2s;
+  font-family: inherit;
+}
+
+.filter-select:hover {
+  border-color: var(--blue);
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(31,111,235,0.2);
+}
