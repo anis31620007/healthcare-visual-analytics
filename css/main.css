@@ -245,3 +245,265 @@ body{
   border-color: var(--blue);
   box-shadow: 0 0 0 2px rgba(31,111,235,0.2);
 }
+/* ========== SUMMARY PAGE STYLES ========== */
+
+/* Grid principal pour les KPIs */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+@media (max-width: 1200px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Carte KPI améliorée */
+.kpi-card {
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid var(--stroke);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 16px 16px 0 0;
+}
+
+.kpi-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 25px 50px rgba(17, 41, 86, 0.15);
+}
+
+/* Couleurs des cartes KPI */
+.kpi-primary::before { background: linear-gradient(90deg, #1f6feb, #0b4fc7); }
+.kpi-secondary::before { background: linear-gradient(90deg, #12b981, #0da36a); }
+.kpi-accent::before { background: linear-gradient(90deg, #ff6b35, #ff4500); }
+.kpi-normal::before { background: linear-gradient(90deg, #10b981, #059669); }
+.kpi-abnormal::before { background: linear-gradient(90deg, #ef4444, #dc2626); }
+.kpi-inconclusive::before { background: linear-gradient(90deg, #f59e0b, #d97706); }
+.kpi-info::before { background: linear-gradient(90deg, #8b5cf6, #7c3aed); }
+
+.kpi-icon {
+  font-size: 28px;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(31, 111, 235, 0.1);
+  border: 1px solid rgba(31, 111, 235, 0.2);
+  flex-shrink: 0;
+}
+
+.kpi-primary .kpi-icon { background: rgba(31, 111, 235, 0.15); border-color: rgba(31, 111, 235, 0.3); }
+.kpi-secondary .kpi-icon { background: rgba(18, 185, 129, 0.15); border-color: rgba(18, 185, 129, 0.3); }
+.kpi-accent .kpi-icon { background: rgba(255, 107, 53, 0.15); border-color: rgba(255, 107, 53, 0.3); }
+.kpi-normal .kpi-icon { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); }
+.kpi-abnormal .kpi-icon { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.3); }
+.kpi-inconclusive .kpi-icon { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.3); }
+.kpi-info .kpi-icon { background: rgba(139, 92, 246, 0.15); border-color: rgba(139, 92, 246, 0.3); }
+
+.kpi-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.kpi-content h3 {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.kpi-value {
+  font-size: 32px;
+  font-weight: 950;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 6px;
+  letter-spacing: -0.5px;
+}
+
+.kpi-primary .kpi-value { color: #1f6feb; }
+.kpi-secondary .kpi-value { color: #12b981; }
+.kpi-accent .kpi-value { color: #ff6b35; }
+.kpi-normal .kpi-value { color: #10b981; }
+.kpi-abnormal .kpi-value { color: #ef4444; }
+.kpi-inconclusive .kpi-value { color: #f59e0b; }
+.kpi-info .kpi-value { color: #8b5cf6; }
+
+.kpi-trend {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+/* Grid pour les graphiques */
+.summary-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin: 30px 0;
+}
+
+@media (max-width: 1200px) {
+  .summary-charts-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .summary-charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.summary-chart-card {
+  background: var(--card);
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.summary-chart-card h4 {
+  margin: 0 0 16px 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* Tableau de statistiques */
+.stats-table-container {
+  margin-top: 30px;
+  background: var(--card);
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+.stats-table-container h4 {
+  margin: 0 0 20px 0;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.stats-table thead th {
+  text-align: left;
+  padding: 16px 20px;
+  background: rgba(31, 111, 235, 0.08);
+  color: var(--blue2);
+  font-weight: 800;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid rgba(31, 111, 235, 0.2);
+}
+
+.stats-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.stats-table tbody tr:hover {
+  background-color: rgba(31, 111, 235, 0.05);
+}
+
+.stats-table tbody td {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(90, 107, 134, 0.1);
+  font-size: 14px;
+}
+
+.stats-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.stats-table tbody td:first-child {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stats-table tbody td:nth-child(2),
+.stats-table tbody td:nth-child(3) {
+  font-weight: 900;
+  color: var(--text);
+}
+
+.stats-table tbody td:nth-child(4) {
+  font-weight: 800;
+  color: var(--blue2);
+}
+
+/* Badges pour les pourcentages */
+.percent-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(31, 111, 235, 0.1);
+  color: var(--blue2);
+  margin-left: 8px;
+}
+
+/* Animation pour le chargement */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kpi-card {
+  animation: fadeInUp 0.4s ease-out forwards;
+  opacity: 0;
+}
+
+.kpi-card:nth-child(1) { animation-delay: 0.1s; }
+.kpi-card:nth-child(2) { animation-delay: 0.2s; }
+.kpi-card:nth-child(3) { animation-delay: 0.3s; }
+.kpi-card:nth-child(4) { animation-delay: 0.4s; }
+.kpi-card:nth-child(5) { animation-delay: 0.5s; }
+.kpi-card:nth-child(6) { animation-delay: 0.6s; }
+.kpi-card:nth-child(7) { animation-delay: 0.7s; }
+.kpi-card:nth-child(8) { animation-delay: 0.8s; }
+.kpi-card:nth-child(9) { animation-delay: 0.9s; }

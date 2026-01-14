@@ -52,7 +52,7 @@
             </select>
           </div>
 
-          <div id="selected-hospital-info" style="font-size: 12px; color: var(--primary); font-weight: bold; display: none;">
+<div id="selected-hospital-info" style="font-size: 12px; color: var(--blue2); font-weight: bold; display: none;">
             Hôpital: <span id="current-hospital-name">-</span>
           </div>
         </div>
@@ -91,6 +91,8 @@
         <button class="tab" data-view="view-billing">Billing</button>
         <button class="tab" data-view="view-demographics">Demographics</button>
         <button class="tab" data-view="view-map">Map</button>
+          <button class="tab" data-view="view-summary">Summary</button> <!-- Nouveau bouton -->
+
       </nav>
 
       <section id="view-overview" class="view active">
@@ -165,6 +167,111 @@
           <div id="map" style="height: 600px; width: 100%; border-radius: 8px; overflow: hidden;"></div>
         </article>
       </section>
+<section id="view-summary" class="view">
+  <article class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Dashboard Summary</div>
+        <div class="card-sub">KPIs & Analytics Overview</div>
+      </div>
+    </div>
+
+    <div class="chart" style="padding: 20px;">
+      <!-- KPIs Principaux -->
+      <div class="summary-grid">
+        <!-- Rangée 1 -->
+        <div class="kpi-card kpi-primary">
+          <div class="kpi-icon">👥</div>
+          <div class="kpi-content">
+            <h3>Total Patients</h3>
+            <div class="kpi-value" id="total-patients">—</div>
+            <div class="kpi-trend">Dataset complet</div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-secondary">
+          <div class="kpi-icon">🔍</div>
+          <div class="kpi-content">
+            <h3>Filtered Patients</h3>
+            <div class="kpi-value" id="filtered-patients">—</div>
+            <div class="kpi-trend" id="filter-percentage">—</div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-accent">
+          <div class="kpi-icon">📊</div>
+          <div class="kpi-content">
+            <h3>Avg Billing Amount</h3>
+            <div class="kpi-value" id="avg-billing">—</div>
+            <div class="kpi-trend">Moyenne générale</div>
+          </div>
+        </div>
+
+        <!-- Rangée 2 -->
+        <div class="kpi-card kpi-normal">
+          <div class="kpi-icon">✅</div>
+          <div class="kpi-content">
+            <h3>Normal Tests</h3>
+            <div class="kpi-value" id="normal-tests">—</div>
+            <div class="kpi-trend" id="normal-percentage">—</div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-abnormal">
+          <div class="kpi-icon">⚠️</div>
+          <div class="kpi-content">
+            <h3>Abnormal Tests</h3>
+            <div class="kpi-value" id="abnormal-tests">—</div>
+            <div class="kpi-trend" id="abnormal-percentage">—</div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-inconclusive">
+          <div class="kpi-icon">❓</div>
+          <div class="kpi-content">
+            <h3>Inconclusive Tests</h3>
+            <div class="kpi-value" id="inconclusive-tests">—</div>
+            <div class="kpi-trend" id="inconclusive-percentage">—</div>
+          </div>
+        </div>
+
+        <!-- Rangée 3 -->
+        <div class="kpi-card kpi-info">
+          <div class="kpi-icon">🏥</div>
+          <div class="kpi-content">
+            <h3>Hospitals</h3>
+            <div class="kpi-value" id="unique-hospitals">—</div>
+            <div class="kpi-trend">Hôpitaux uniques</div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-info">
+          <div class="kpi-icon">🎯</div>
+          <div class="kpi-content">
+            <h3>Medical Conditions</h3>
+            <div class="kpi-value" id="unique-conditions">—</div>
+            <div class="kpi-trend">Conditions uniques</div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-info">
+          <div class="kpi-icon">📈</div>
+          <div class="kpi-content">
+            <h3>Avg Stay Days</h3>
+            <div class="kpi-value" id="avg-stay-days">—</div>
+            <div class="kpi-trend">Jours d'hospitalisation</div>
+          </div>
+        </div>
+      </div>
+
+     
+
+      <!-- Statistiques détaillées -->
+     
+    </div>
+  </article>
+</section>
+
     </main>
   </div>
 
