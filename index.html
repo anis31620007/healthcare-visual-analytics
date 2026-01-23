@@ -3,274 +3,234 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Healthcare Visual Analytics</title>
+  <title>Healthcare Visual Analytics - Modern Dashboard</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="https://js.arcgis.com/4.28/esri/themes/light/main.css" />
   <link rel="stylesheet" href="./css/main.css" />
   
-  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
   <script src="https://js.arcgis.com/4.28/"></script>
 </head>
 
 <body>
   <div class="app">
+    <!-- ==================== SIDEBAR ==================== -->
     <aside class="sidebar">
       <div class="brand">
         <div class="logo">H</div>
         <div>
-          <div class="brand-title">Healthcare VA</div>
-          <div class="brand-sub">TP Infovis • D3 + ArcGIS</div>
+          <div class="brand-title">Healthcare Analytics</div>
+          <div class="brand-sub">Visual Intelligence Platform</div>
         </div>
       </div>
 
+      <!-- Filtre Actif -->
       <div class="side-card">
-        <div class="side-title">Filtres</div>
-        
-        <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 12px;">
-          <div>
-            <label style="font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; font-weight: 600;">
-              Tranche d'âge
-            </label>
-            <select id="filter-age" class="filter-select" style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--stroke); background: white; font-size: 13px;">
-              <option value="">Toutes les tranches</option>
-              <option value="0–18">0–18 ans</option>
-              <option value="19–40">19–40 ans</option>
-              <option value="41–65">41–65 ans</option>
-              <option value="65+">65+ ans</option>
-            </select>
+        <div class="side-title">🎯 Filtre Actif</div>
+        <div id="selected-hospital-info" style="
+          display: none;
+          padding: 16px;
+          background: linear-gradient(135deg, rgba(99,102,241,0.1) 0%, rgba(20,184,166,0.1) 100%);
+          border-radius: 12px;
+          border: 2px solid rgba(99,102,241,0.2);
+        ">
+          <div style="font-size: 11px; color: #6366f1; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">
+            🏥 Hôpital Sélectionné
           </div>
-          
-          <div>
-            <label style="font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; font-weight: 600;">
-              Résultat test
-            </label>
-            <select id="filter-state" class="filter-select" style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--stroke); background: white; font-size: 13px;">
-              <option value="">Tous les résultats</option>
-              <option value="Normal">Normal</option>
-              <option value="Abnormal">Anormal</option>
-              <option value="Inconclusive">Inconclusif</option>
-            </select>
+          <div id="current-hospital-name" style="
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.3;
+          ">-</div>
+        </div>
+        <div id="no-filter-info" style="
+          padding: 16px;
+          background: linear-gradient(135deg, rgba(241,245,249,0.8) 0%, rgba(226,232,240,0.8) 100%);
+          border-radius: 12px;
+          text-align: center;
+          border: 2px dashed #cbd5e1;
+        ">
+          <div style="font-size: 32px; margin-bottom: 8px;">🗺️</div>
+          <div style="font-size: 13px; color: #64748b; font-weight: 600;">
+            Aucun filtre actif
           </div>
-
-<div id="selected-hospital-info" style="font-size: 12px; color: var(--blue2); font-weight: bold; display: none;">
-            Hôpital: <span id="current-hospital-name">-</span>
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">
+            Cliquez sur un hôpital
           </div>
         </div>
-        
-        <div class="hint" style="margin-top: 14px;">Les filtres sont cumulatifs</div>
       </div>
 
+      <!-- Statistiques -->
       <div class="side-card">
-        <div class="side-title">Statut</div>
+        <div class="side-title">📊 Statistiques</div>
         <div class="kpi">
-          <div class="kpi-label">Lignes après filtre</div>
-          <div id="kpi-rows" class="kpi-value">—</div>
+          <div class="kpi-label">📈 Données Affichées</div>
+          <div class="kpi-value" id="kpi-rows">—</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Dataset chargé</div>
-          <div id="kpi-total" class="kpi-value">—</div>
+          <div class="kpi-label">💾 Dataset Total</div>
+          <div class="kpi-value" id="kpi-total">—</div>
         </div>
       </div>
 
       <div class="footer">
-        <span>v1 • Data Prep + Visualisations</span>
+        <div style="margin-bottom: 8px;">⚡ Powered by D3.js & ArcGIS</div>
+        <div style="color: #6366f1; font-weight: 700;">Healthcare Analytics v2.0</div>
       </div>
     </aside>
 
+    <!-- ==================== MAIN CONTENT ==================== -->
     <main class="main">
+      <!-- Header -->
       <header class="topbar">
         <div>
-          <h1>Dashboard</h1>
-          <p>Visual analytics sur des données de santé (D3.js + ArcGIS)</p>
+          <h1>🏥 Healthcare Visual Analytics</h1>
+          <p>Tableau de bord interactif • Utilisez les filtres pour explorer les données</p>
         </div>
+        <button id="btn-reset-main" class="btn" style="
+          background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+          box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        ">
+          🔄 Réinitialiser Tout
+        </button>
       </header>
 
-      <nav class="tabs" aria-label="Navigation">
-        <button class="tab active" data-view="view-overview">Overview</button>
-        <button class="tab" data-view="view-conditions">Conditions</button>
-        <button class="tab" data-view="view-billing">Billing</button>
-        <button class="tab" data-view="view-demographics">Demographics</button>
-        <button class="tab" data-view="view-map">Map</button>
-          <button class="tab" data-view="view-summary">Summary</button> <!-- Nouveau bouton -->
-
-      </nav>
-
-      <section id="view-overview" class="view active">
-        <article class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Distribution • Test Results</div>
-              <div class="card-sub">Hover = détails • Click = filtre</div>
-            </div>
-            <button id="btn-reset" class="btn">Réinitialiser</button>
-          </div>
-          <div id="chart-test-results" class="chart"></div>
-        </article>
-      </section>
-
-      <section id="view-conditions" class="view">
-        <article class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Medical Conditions vs Test Results</div>
-              <div class="card-sub">Top 10 • Empilé par catégorie</div>
-            </div>
-          </div>
-          <div id="chart-conditions" class="chart"></div>
-        </article>
-      </section>
-
-      <section id="view-billing" class="view">
-        <article class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Billing Amount Analysis</div>
-              <div class="card-sub">Histogramme / Boxplot</div>
-            </div>
-          </div>
-          <div id="chart-billing" class="chart"></div>
-        </article>
-      </section>
-
-      <section id="view-demographics" class="view">
-        <div class="grid-2">
-          <article class="card">
-            <div class="card-head">
-              <div>
-                <div class="card-title">Age Groups</div>
-                <div class="card-sub">Distribution des tranches d'âge</div>
+      <!-- Content -->
+      <section class="view active" style="padding: 24px;">
+        <div style="display: grid; gap: 24px;">
+          
+          <!-- ==================== KPIs EN HAUT ==================== -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+            <div class="kpi-card kpi-primary">
+              <div class="kpi-icon">👥</div>
+              <div class="kpi-content">
+                <h3>Total Patients</h3>
+                <div class="kpi-value" id="main-patients">—</div>
               </div>
             </div>
-            <div id="chart-agegroup" class="chart"></div>
-          </article>
-
-          <article class="card">
-            <div class="card-head">
-              <div>
-                <div class="card-title">Gender</div>
-                <div class="card-sub">Répartition par sexe</div>
+            
+            <div class="kpi-card kpi-normal">
+              <div class="kpi-icon">✅</div>
+              <div class="kpi-content">
+                <h3>Tests Normaux</h3>
+                <div class="kpi-value" id="main-normal">—</div>
               </div>
             </div>
-            <div id="chart-gender" class="chart"></div>
-          </article>
-        </div>
-      </section>
-
-      <section id="view-map" class="view">
-        <article class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Hospitals Map (ArcGIS)</div>
-              <div class="card-sub">Clique sur un hôpital → update charts</div>
+            
+            <div class="kpi-card kpi-abnormal">
+              <div class="kpi-icon">⚠️</div>
+              <div class="kpi-content">
+                <h3>Tests Anormaux</h3>
+                <div class="kpi-value" id="main-abnormal">—</div>
+              </div>
+            </div>
+            
+            <div class="kpi-card kpi-inconclusive">
+              <div class="kpi-icon">❓</div>
+              <div class="kpi-content">
+                <h3>Inconclusifs</h3>
+                <div class="kpi-value" id="main-inconclusive">—</div>
+              </div>
+            </div>
+            
+            <div class="kpi-card kpi-accent">
+              <div class="kpi-icon">💰</div>
+              <div class="kpi-content">
+                <h3>Facturation Moy.</h3>
+                <div class="kpi-value" id="main-billing">—</div>
+              </div>
+            </div>
+            
+            <div class="kpi-card kpi-info">
+              <div class="kpi-icon">⏱️</div>
+              <div class="kpi-content">
+                <h3>Durée Moy. Séjour</h3>
+                <div class="kpi-value" id="main-stay">—</div>
+              </div>
             </div>
           </div>
-          <div id="map" style="height: 600px; width: 100%; border-radius: 8px; overflow: hidden;"></div>
-        </article>
+
+          <!-- ==================== SECTION: RÉSULTATS & ÂGE ==================== -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 24px;">
+            <article class="card">
+              <div class="card-head">
+                <div class="card-title">📊 Distribution des Résultats</div>
+              </div>
+              <div id="chart-main-test-results" class="chart"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div class="card-title">👶👨👴 Répartition par Âge</div>
+              </div>
+              <div id="chart-main-age" class="chart"></div>
+            </article>
+          </div>
+
+          <!-- ==================== SECTION: CONDITIONS & GENRE ==================== -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 24px;">
+            <article class="card">
+              <div class="card-head">
+                <div class="card-title">🏥 Top 10 Conditions Médicales</div>
+              </div>
+              <div id="chart-main-conditions" class="chart"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div class="card-title">⚧ Répartition par Genre</div>
+              </div>
+              <div id="chart-main-gender" class="chart"></div>
+            </article>
+          </div>
+
+          <!-- ==================== BILLING - PLEINE LARGEUR ==================== -->
+          <article class="card">
+            <div class="card-head">
+              <div class="card-title">💵 Distribution des Montants de Facturation</div>
+            </div>
+            <div id="chart-main-billing" class="chart"></div>
+          </article>
+
+          <!-- ==================== CARTE À LA FIN ==================== -->
+          <article class="card" style="background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.98) 100%);">
+            <div class="card-head">
+              <div>
+                <div class="card-title">🗺️ Carte Interactive des Hôpitaux</div>
+                <div class="card-sub">Cliquez sur un marqueur pour filtrer tous les graphiques ci-dessus</div>
+              </div>
+              <div id="hospital-indicator" style="
+                display: none;
+                padding: 10px 20px;
+                background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+                color: white;
+                border-radius: 12px;
+                font-size: 13px;
+                font-weight: 700;
+                box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+                letter-spacing: 0.3px;
+              ">
+                🏥 <span id="hospital-name-display">-</span>
+              </div>
+            </div>
+            <div id="map-main" style="
+              height: 600px;
+              width: 100%;
+              border-radius: 12px;
+              overflow: hidden;
+              box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+              border: 1px solid #e2e8f0;
+            "></div>
+          </article>
+
+        </div>
       </section>
-<section id="view-summary" class="view">
-  <article class="card">
-    <div class="card-head">
-      <div>
-        <div class="card-title">Dashboard Summary</div>
-        <div class="card-sub">KPIs & Analytics Overview</div>
-      </div>
-    </div>
-
-    <div class="chart" style="padding: 20px;">
-      <!-- KPIs Principaux -->
-      <div class="summary-grid">
-        <!-- Rangée 1 -->
-        <div class="kpi-card kpi-primary">
-          <div class="kpi-icon">👥</div>
-          <div class="kpi-content">
-            <h3>Total Patients</h3>
-            <div class="kpi-value" id="total-patients">—</div>
-            <div class="kpi-trend">Dataset complet</div>
-          </div>
-        </div>
-
-        <div class="kpi-card kpi-secondary">
-          <div class="kpi-icon">🔍</div>
-          <div class="kpi-content">
-            <h3>Filtered Patients</h3>
-            <div class="kpi-value" id="filtered-patients">—</div>
-            <div class="kpi-trend" id="filter-percentage">—</div>
-          </div>
-        </div>
-
-        <div class="kpi-card kpi-accent">
-          <div class="kpi-icon">📊</div>
-          <div class="kpi-content">
-            <h3>Avg Billing Amount</h3>
-            <div class="kpi-value" id="avg-billing">—</div>
-            <div class="kpi-trend">Moyenne générale</div>
-          </div>
-        </div>
-
-        <!-- Rangée 2 -->
-        <div class="kpi-card kpi-normal">
-          <div class="kpi-icon">✅</div>
-          <div class="kpi-content">
-            <h3>Normal Tests</h3>
-            <div class="kpi-value" id="normal-tests">—</div>
-            <div class="kpi-trend" id="normal-percentage">—</div>
-          </div>
-        </div>
-
-        <div class="kpi-card kpi-abnormal">
-          <div class="kpi-icon">⚠️</div>
-          <div class="kpi-content">
-            <h3>Abnormal Tests</h3>
-            <div class="kpi-value" id="abnormal-tests">—</div>
-            <div class="kpi-trend" id="abnormal-percentage">—</div>
-          </div>
-        </div>
-
-        <div class="kpi-card kpi-inconclusive">
-          <div class="kpi-icon">❓</div>
-          <div class="kpi-content">
-            <h3>Inconclusive Tests</h3>
-            <div class="kpi-value" id="inconclusive-tests">—</div>
-            <div class="kpi-trend" id="inconclusive-percentage">—</div>
-          </div>
-        </div>
-
-        <!-- Rangée 3 -->
-        <div class="kpi-card kpi-info">
-          <div class="kpi-icon">🏥</div>
-          <div class="kpi-content">
-            <h3>Hospitals</h3>
-            <div class="kpi-value" id="unique-hospitals">—</div>
-            <div class="kpi-trend">Hôpitaux uniques</div>
-          </div>
-        </div>
-
-        <div class="kpi-card kpi-info">
-          <div class="kpi-icon">🎯</div>
-          <div class="kpi-content">
-            <h3>Medical Conditions</h3>
-            <div class="kpi-value" id="unique-conditions">—</div>
-            <div class="kpi-trend">Conditions uniques</div>
-          </div>
-        </div>
-
-        <div class="kpi-card kpi-info">
-          <div class="kpi-icon">📈</div>
-          <div class="kpi-content">
-            <h3>Avg Stay Days</h3>
-            <div class="kpi-value" id="avg-stay-days">—</div>
-            <div class="kpi-trend">Jours d'hospitalisation</div>
-          </div>
-        </div>
-      </div>
-
-     
-
-      <!-- Statistiques détaillées -->
-     
-    </div>
-  </article>
-</section>
 
     </main>
   </div>

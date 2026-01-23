@@ -5,238 +5,392 @@ import { renderTestResultsChart } from "./vis/testResultsChart.js";
 import { renderConditionsStackedBar } from "./vis/conditionsChart.js";
 import { renderBillingHistogram } from "./vis/billingChart.js";
 import { renderAgeGroupBar, renderGenderDonut } from "./vis/demographicsCharts.js";
-
-// ⚠️ IMPORTANT : ces fichiers doivent exister exactement (nom + dossier)
 import { renderHospitalMap } from "./vis/mapChart.js";
-import { updateSummary } from "./vis/summary.js";
 
 let fullData = [];
-let selectedTestResult = null;
-let selectedAgeGroup = null;
 let selectedHospital = null;
-let selectedContinent = null;
 
-// ---------- Helpers UI ----------
-function setText(selector, value) {
-  const el = document.querySelector(selector);
-  if (el) el.textContent = value;
-}
-
-function syncHospitalUI() {
-  const hospInfo = document.querySelector("#selected-hospital-info");
-  const hospName = document.querySelector("#current-hospital-name");
-  if (!hospInfo || !hospName) return;
-
+// ---------- Update Hospital Indicator ----------
+function updateHospitalIndicator() {
+  // Header indicator
+  const indicator = document.getElementById("hospital-indicator");
+  const nameDisplay = document.getElementById("hospital-name-display");
+  
+  // Sidebar indicator
+  const sidebarInfo = document.getElementById("selected-hospital-info");
+  const noFilterInfo = document.getElementById("no-filter-info");
+  const sidebarName = document.getElementById("current-hospital-name");
+  
   if (selectedHospital) {
-    hospInfo.style.display = "block";
-    hospName.textContent = selectedHospital;
+    // Show in header with animation
+    if (indicator && nameDisplay) {
+      indicator.style.display = "flex";
+      indicator.style.alignItems = "center";
+      indicator.style.gap = "8px";
+      nameDisplay.textContent = selectedHospital;
+      
+      // Add pulse animation
+      indicator.style.animation = "pulse 0.5s ease-in-out";
+      setTimeout(() => {
+        indicator.style.animation = "";
+      }, 500);
+    }
+    
+    // Show in sidebar with animation
+    if (sidebarInfo && noFilterInfo && sidebarName) {
+      sidebarInfo.style.display = "block";
+      noFilterInfo.style.display = "none";
+      sidebarName.textContent = selectedHospital;
+      
+      // Add slide animation
+      sidebarInfo.style.animation = "fadeInUp 0.4s ease-out";
+    }
   } else {
-    hospInfo.style.display = "none";
-    hospName.textContent = "-";
+    // Hide in header
+    if (indicator) {
+      indicator.style.display = "none";
+    }
+    
+    // Hide in sidebar
+    if (sidebarInfo && noFilterInfo) {
+      sidebarInfo.style.display = "none";
+      noFilterInfo.style.display = "block";
+      noFilterInfo.style.animation = "fadeInUp 0.4s ease-out";
+    }
   }
 }
 
-function updateKPI() {
-  setText("#kpi-total", (fullData?.length || 0).toLocaleString("fr-FR"));
-  setText("#kpi-rows", applyFilters().length.toLocaleString("fr-FR"));
-  syncHospitalUI();
-}
-
-function getActiveViewId() {
-  return document.querySelector(".view.active")?.id || "view-overview";
-}
-
-// ---------- Filters ----------
+// ---------- Apply Filters ----------
 function applyFilters() {
   let filtered = fullData;
 
-  if (selectedTestResult) filtered = filtered.filter(d => d.TestResults === selectedTestResult);
-  if (selectedAgeGroup) filtered = filtered.filter(d => d.AgeGroup === selectedAgeGroup);
-  if (selectedHospital) filtered = filtered.filter(d => d.Hospital === selectedHospital);
-
+  
+  if (selectedHospital) {
+    filtered = filtered.filter(d => d.Hospital === selectedHospital);
+  }
+  
   return filtered;
 }
 
-function initTabs() {
-  const tabs = document.querySelectorAll(".tab");
-  const views = document.querySelectorAll(".view");
-  if (!tabs.length || !views.length) return;
-
-  tabs.forEach(btn => {
-    btn.addEventListener("click", () => {
-      tabs.forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
-
-      const target = btn.dataset.view;
-      views.forEach(v => v.classList.remove("active"));
-      document.getElementById(target)?.classList.add("active");
-
-      render();
-    });
-  });
+// ---------- Format Number ----------
+function formatNumber(num) {
+  return new Intl.NumberFormat('fr-FR').format(Math.round(num));
 }
 
-function initFilters() {
-  const ageFilter = document.querySelector("#filter-age");
-  const stateFilter = document.querySelector("#filter-state");
+// ---------- Update KPIs with Animation ----------
+function updateKPIs(filtered) {
+  const testResults = d3.rollup(filtered, v => v.length, d => d.TestResults);
+  const billingAvg = d3.mean(filtered, d => d.BillingAmount) || 0;
+  const stayAvg = d3.mean(filtered, d => d.LengthOfStay) || 0;
 
-  if (ageFilter) {
-    ageFilter.addEventListener("change", (e) => {
-      selectedAgeGroup = e.target.value || null;
-      render();
-    });
-  }
-
-  if (stateFilter) {
-    stateFilter.addEventListener("change", (e) => {
-      selectedTestResult = e.target.value || null;
-      render();
-    });
-  }
-
-  // Sync UI (quand on clique sur une barre D3, etc.)
-  window.syncFiltersToUI = () => {
-    if (ageFilter) ageFilter.value = selectedAgeGroup || "";
-    if (stateFilter) stateFilter.value = selectedTestResult || "";
-  };
+  // Animate numbers
+  animateValue("main-patients", 0, filtered.length, 800);
+  animateValue("main-normal", 0, testResults.get("Normal") || 0, 800);
+  animateValue("main-abnormal", 0, testResults.get("Abnormal") || 0, 800);
+  animateValue("main-inconclusive", 0, testResults.get("Inconclusive") || 0, 800);
+  
+  document.getElementById("main-billing").textContent = `$${formatNumber(billingAvg)}`;
+  document.getElementById("main-stay").textContent = `${stayAvg.toFixed(1)} jours`;
+  
+  // Update sidebar KPIs
+  document.getElementById("kpi-total").textContent = formatNumber(fullData.length);
+  document.getElementById("kpi-rows").textContent = formatNumber(filtered.length);
 }
 
-// ---------- Continent filter on Map view ----------
-function createContinentFilter() {
-  const existing = document.querySelector("#filter-continent");
-  if (existing) return;
+// ---------- Animate Number ----------
+function animateValue(id, start, end, duration) {
+  const element = document.getElementById(id);
+  if (!element) return;
+  
+  const range = end - start;
+  const increment = range / (duration / 16);
+  let current = start;
+  
+  const timer = setInterval(() => {
+    current += increment;
+    if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+      current = end;
+      clearInterval(timer);
+    }
+    element.textContent = formatNumber(Math.round(current));
+  }, 16);
+}
 
-  const mapCard = document.querySelector("#view-map .card");
-  if (!mapCard) return;
-
-  const cardHead = mapCard.querySelector(".card-head");
-  if (!cardHead) return;
-
-  const wrapper = document.createElement("div");
-  wrapper.style.cssText = "margin: 10px 0; padding: 0 16px;";
-
-  wrapper.innerHTML = `
-    <div>
-      <label style="font-size: 12px; color: var(--muted); display:block; margin-bottom:6px; font-weight: 600;">
-        Continent
-      </label>
-      <select id="filter-continent" class="filter-select" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--stroke); background:white; font-size:13px;">
-        <option value="">Tous les continents</option>
-        <option value="north_america">Amérique du Nord</option>
-        <option value="south_america">Amérique du Sud</option>
-        <option value="europe">Europe</option>
-        <option value="africa">Afrique</option>
-        <option value="asia">Asie</option>
-        <option value="oceania">Océanie</option>
-      </select>
+// ---------- Show Loading ----------
+function showLoading() {
+  const loadingOverlay = document.createElement('div');
+  loadingOverlay.id = 'loading-overlay';
+  loadingOverlay.innerHTML = `
+    <div style="
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      animation: fadeIn 0.3s ease-out;
+    ">
+      <div style="text-align: center; color: white;">
+        <div style="font-size: 48px; margin-bottom: 20px; animation: bounce 1s infinite;">📊</div>
+        <div style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">Chargement des données</div>
+        <div style="font-size: 14px; opacity: 0.7;">Préparation du tableau de bord...</div>
+      </div>
     </div>
   `;
-
-  // insérer après le header de la card
-  cardHead.parentNode.insertBefore(wrapper, cardHead.nextSibling);
-
-  const select = wrapper.querySelector("#filter-continent");
-  select.value = selectedContinent || "";
-  select.addEventListener("change", (e) => {
-    selectedContinent = e.target.value || null;
-    selectedHospital = null; // reset hospital quand continent change
-    render();
-  });
+  document.body.appendChild(loadingOverlay);
 }
 
-// ---------- Render ----------
-function render() {
-  if (!fullData || !fullData.length) {
-    updateKPI();
-    return;
+function hideLoading() {
+  const overlay = document.getElementById('loading-overlay');
+  if (overlay) {
+    overlay.style.animation = 'fadeOut 0.3s ease-out';
+    setTimeout(() => overlay.remove(), 300);
   }
+}
 
-  updateKPI();
-
-  if (window.syncFiltersToUI) window.syncFiltersToUI();
-
+// ---------- Render All ----------
+function renderAll() {
+  if (!fullData || !fullData.length) return;
+  
   const filtered = applyFilters();
-  const viewId = getActiveViewId();
+  
+  // Update indicators
+  updateHospitalIndicator();
+  updateKPIs(filtered);
 
   try {
-    if (viewId === "view-overview") {
-      renderTestResultsChart({
-        data: fullData,
-        containerSelector: "#chart-test-results",
-        selectedCategory: selectedTestResult,
-        onSelectCategory: (cat) => {
-          selectedTestResult = cat;
-          render();
-        }
-      });
+    // 1. Render Map
+    renderHospitalMap({
+      data: fullData,
+      containerId: "map-main",
+      selectedHospital,
+      onHospitalSelect: (hospital) => {
+        selectedHospital = hospital;
+        renderAll();
+        
+        // Smooth scroll to KPIs
+        setTimeout(() => {
+          document.querySelector('.kpi-card')?.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'nearest' 
+          });
+        }, 100);
+      }
+    });
 
-    } else if (viewId === "view-conditions") {
-      renderConditionsStackedBar({
-        data: filtered,
-        containerSelector: "#chart-conditions",
-        topN: 10
-      });
+    // 2. Render Test Results
+    renderTestResultsChart({
+      data: filtered,
+      containerSelector: "#chart-main-test-results",
+      selectedCategory: null,
+      onSelectCategory: () => {}
+    });
 
-    } else if (viewId === "view-billing") {
-      renderBillingHistogram({
-        data: filtered,
-        containerSelector: "#chart-billing",
-        binsCount: 22
-      });
+    // 3. Render Age Groups
+    renderAgeGroupBar({
+      data: filtered,
+      containerSelector: "#chart-main-age"
+    });
 
-    } else if (viewId === "view-demographics") {
-      renderAgeGroupBar({ data: filtered, containerSelector: "#chart-agegroup" });
-      renderGenderDonut({ data: filtered, containerSelector: "#chart-gender" });
+    // 4. Render Conditions
+    renderConditionsStackedBar({
+      data: filtered,
+      containerSelector: "#chart-main-conditions",
+      topN: 10
+    });
 
-    } else if (viewId === "view-map") {
-      createContinentFilter();
+    // 5. Render Gender
+    renderGenderDonut({
+      data: filtered,
+      containerSelector: "#chart-main-gender"
+    });
 
-      renderHospitalMap({
-        data: fullData,
-        containerId: "map",
-        selectedHospital,
-        selectedContinent,
-        onHospitalSelect: (hospital) => {
-          selectedHospital = hospital;
-          render();
-        }
-      });
+    // 6. Render Billing
+    renderBillingHistogram({
+      data: filtered,
+      containerSelector: "#chart-main-billing",
+      binsCount: 20
+    });
 
-    } else if (viewId === "view-summary") {
-      updateSummary(fullData, filtered);
-    }
   } catch (e) {
     console.error("❌ Render error:", e);
+    
+    // Show error notification
+    const errorDiv = document.createElement('div');
+    errorDiv.innerHTML = `
+      <div style="
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        padding: 16px 24px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);
+        z-index: 10000;
+        animation: slideInRight 0.3s ease-out;
+        font-weight: 600;
+      ">
+        ⚠️ Erreur de rendu: ${e.message}
+      </div>
+    `;
+    document.body.appendChild(errorDiv);
+    setTimeout(() => errorDiv.remove(), 5000);
   }
 }
 
+// ---------- Main ----------
 async function run() {
   try {
+    showLoading();
+    
     console.log("⏳ Chargement du CSV...");
     const raw = await loadHealthcareCSV("./data/healthcare.csv");
 
     console.log("⏳ Prétraitement...");
-    const { data } = preprocessHealthcare(raw);
+    const { data, stats } = preprocessHealthcare(raw);
     fullData = data;
 
-    initTabs();
-    initFilters();
+    console.log(`✅ ${fullData.length} lignes chargées`);
+    console.log("📊 Stats:", stats);
 
-    const btnReset = document.querySelector("#btn-reset");
+    // Reset button
+    const btnReset = document.getElementById("btn-reset-main");
     if (btnReset) {
       btnReset.addEventListener("click", () => {
-        selectedTestResult = null;
-        selectedAgeGroup = null;
         selectedHospital = null;
-        selectedContinent = null;
-        render();
+        renderAll();
+        
+        // Add ripple effect
+        btnReset.style.transform = "scale(0.95)";
+        setTimeout(() => {
+          btnReset.style.transform = "";
+        }, 100);
       });
     }
 
-    render();
+    // Initial render
+    hideLoading();
+    renderAll();
+    
+    // Show success notification
+    const successDiv = document.createElement('div');
+    successDiv.innerHTML = `
+      <div style="
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 16px 24px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        z-index: 10000;
+        animation: slideInRight 0.3s ease-out;
+        font-weight: 600;
+      ">
+        ✅ Dashboard chargé avec succès!
+      </div>
+    `;
+    document.body.appendChild(successDiv);
+    setTimeout(() => {
+      successDiv.style.animation = 'slideOutRight 0.3s ease-out';
+      setTimeout(() => successDiv.remove(), 300);
+    }, 3000);
+
   } catch (err) {
+    hideLoading();
     console.error("❌ Erreur:", err);
+    
+    // Show error modal
+    const errorModal = document.createElement('div');
+    errorModal.innerHTML = `
+      <div style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        animation: fadeIn 0.3s ease-out;
+      ">
+        <div style="
+          background: white;
+          padding: 40px;
+          border-radius: 20px;
+          max-width: 500px;
+          text-align: center;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        ">
+          <div style="font-size: 64px; margin-bottom: 20px;">⚠️</div>
+          <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 12px; color: #ef4444;">
+            Erreur de Chargement
+          </h2>
+          <p style="color: #64748b; margin-bottom: 24px;">
+            ${err.message || "Impossible de charger les données"}
+          </p>
+          <button onclick="location.reload()" style="
+            padding: 12px 32px;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+          ">
+            🔄 Réessayer
+          </button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(errorModal);
   }
 }
+
+// Add CSS animations
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  @keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  
+  @keyframes slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  
+  @keyframes slideOutRight {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(100%); opacity: 0; }
+  }
+  
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+`;
+document.head.appendChild(style);
 
 run();

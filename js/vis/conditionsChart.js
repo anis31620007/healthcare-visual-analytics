@@ -45,7 +45,7 @@ export function renderConditionsStackedBar({
 
   const width = container.node().clientWidth || 900;
   const height = 420;
-  const margin = { top: 18, right: 18, bottom: 40, left: 190 };
+  const margin = { top: 18, right: 32, bottom: 40, left: 120 };
 
   const svg = container.append("svg")
     .attr("width", width)
@@ -64,9 +64,9 @@ export function renderConditionsStackedBar({
 
   // Couleurs (clair bleu/vert + neutre)
   const colors = new Map([
-    ["Normal", "#12b981"],        // bleu
-    ["Abnormal", "#ef4444"],      // vert
-    ["Inconclusive", "#f59e0b"] // bleu clair
+    ["Normal", "#12b981"],        // vert
+    ["Abnormal", "#ef4444"],      // rouge
+    ["Inconclusive", "#f59e0b"]   // orange
   ]);
 
   // Grille légère
@@ -80,11 +80,16 @@ export function renderConditionsStackedBar({
   // Axes
   const xAxis = svg.append("g")
     .attr("transform", `translate(0,${height - margin.bottom})`)
-    .call(d3.axisBottom(x).ticks(6));
+    .call(d3.axisBottom(x).ticks(5).tickFormat(d3.format("~s")));
 
   const yAxis = svg.append("g")
     .attr("transform", `translate(${margin.left},0)`)
     .call(d3.axisLeft(y));
+
+  // Ajuster la taille du texte des conditions pour éviter le débordement
+  yAxis.selectAll("text")
+    .style("font-size", "11px")
+    .attr("dx", "-0.5em");
 
   // Style axes
   svg.selectAll(".tick text")
@@ -154,8 +159,14 @@ export function renderConditionsStackedBar({
     .attr("transform", `translate(${margin.left},${margin.top - 6})`);
 
   keys.forEach((k, i) => {
-    const g = legend.append("g").attr("transform", `translate(${i * 150},0)`);
-    g.append("rect").attr("width", 14).attr("height", 14).attr("rx", 4).attr("fill", colors.get(k));
-    g.append("text").attr("x", 20).attr("y", 12).attr("fill", "#5a6b86").style("font-size", "12px").text(k);
+    const g = legend.append("g").attr("transform", `translate(${i * 120},0)`);
+    g.append("rect").attr("width", 12).attr("height", 12).attr("rx", 3).attr("fill", colors.get(k));
+    g.append("text")
+      .attr("x", 18)
+      .attr("y", 10)
+      .attr("fill", "#5a6b86")
+      .style("font-size", "11px")
+      .style("font-weight", "600")
+      .text(k);
   });
 }
