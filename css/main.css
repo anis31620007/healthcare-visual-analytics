@@ -562,3 +562,98 @@ body {
   letter-spacing: 0.5px;
   margin-bottom: 8px;
 }
+/* Styles spécifiques pour la carte */
+.esri-view .esri-view-surface {
+  border-radius: 12px;
+}
+
+.esri-view .esri-view-root {
+  border-radius: 12px;
+}
+
+.esri-widget {
+  border-radius: 10px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+.esri-popup {
+  border-radius: 16px !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2) !important;
+  border: 2px solid #e2e8f0 !important;
+  overflow: hidden;
+}
+
+.esri-popup__header {
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%) !important;
+  color: white !important;
+  padding: 16px !important;
+}
+
+.esri-popup__header-title {
+  font-weight: 700 !important;
+  font-size: 16px !important;
+}
+
+.esri-popup__button {
+  border-radius: 8px !important;
+  transition: all 0.2s ease !important;
+}
+
+.esri-popup__button:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+.esri-attribution {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+  font-size: 11px !important;
+}
+
+.esri-zoom {
+  margin-top: 10px !important;
+}
+
+.esri-home {
+  margin-bottom: 10px !important;
+}
+
+/* Animation pour les marqueurs */
+@keyframes marker-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.marker-pulse {
+  animation: marker-pulse 0.5s ease-in-out;
+}
+
+/* Amélioration de la carte dans le card */
+.card #map-main {
+  position: relative;
+}
+
+.card #map-main::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.8), transparent);
+  border-radius: 12px 12px 0 0;
+  pointer-events: none;
+  z-index: 1;
+}

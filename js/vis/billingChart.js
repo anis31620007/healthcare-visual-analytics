@@ -153,5 +153,5 @@ export function renderBillingHistogram({
     .attr("font-size", 12)
     .attr("opacity", 0.85)
     .attr("fill", "#5a6b86")
-    .text("Nombre de patients");
+    .text("Number of Patients");
 }

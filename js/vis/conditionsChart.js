@@ -152,7 +152,7 @@ export function renderConditionsStackedBar({
     .attr("font-size", 12)
     .attr("opacity", 0.8)
     .attr("fill", "#5a6b86")
-    .text("Nombre de patients");
+    .text(" Number of Patients");
 
   // Légende simple
   const legend = svg.append("g")

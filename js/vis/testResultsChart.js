@@ -90,7 +90,7 @@ const colors = {
     
     if (selectedCategory) {
       if (key === selectedCategory) {
-        // Catégorie sélectionnée - plus saturée
+        // Categorysélectionnée - plus saturée
         return isHighlighted ? d3.color(baseColor).brighter(0.2) : baseColor;
       } else {
         // Catégories non sélectionnées - plus transparentes
@@ -162,7 +162,7 @@ const colors = {
     .attr("font-weight", 800)
     .attr("font-size", 13)
     .attr("fill", "#0b1b33")
-    .text("Nombre de patients");
+    .text("Number of Patients");
 
   svg.append("text")
     .attr("x", (margin.left + width - margin.right) / 2)
@@ -171,7 +171,7 @@ const colors = {
     .attr("font-size", 12)
     .attr("opacity", 0.8)
     .attr("fill", "#5a6b86")
-    .text("Catégorie (Test Results)");
+    .text("Category(Test Results)");
 
 
 }

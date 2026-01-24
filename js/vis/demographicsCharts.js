@@ -20,7 +20,7 @@ export function renderAgeGroupBar({
 
   const tooltip = container.append("div").attr("class", "d3-tooltip");
 
-  const order = ["0–18", "19–40", "41–65", "65+", "Unknown"];
+  const order = ["0–18", "19–40", "41–65", "65+"];
 
   const counts = d3.rollups(
     data,
@@ -114,7 +114,7 @@ export function renderAgeGroupBar({
     .attr("font-weight", 900)
     .attr("font-size", 13)
     .attr("fill", "#0b1b33")
-    .text("Age Groups");
+    .text("Number of patients");
 
   svg.append("text")
     .attr("x", (margin.left + width - margin.right) / 2)
@@ -123,7 +123,7 @@ export function renderAgeGroupBar({
     .attr("font-size", 12)
     .attr("opacity", 0.85)
     .attr("fill", "#5a6b86")
-    .text("AgeGroup");
+    .text("Age Group");
 }
 
 export function renderGenderDonut({
