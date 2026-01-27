@@ -13,14 +13,16 @@ function normalizeGender(v) {
 
 export function renderAgeGroupBar({
   data,
-  containerSelector
+  containerSelector,
+  selectedCategory,
+  onSelectCategory
 }) {
   const container = d3.select(containerSelector);
   container.selectAll("*").remove();
 
   const tooltip = container.append("div").attr("class", "d3-tooltip");
 
-  const order = ["0–18", "19–40", "41–65", "65+", "Unknown"];
+  const order = ["0–18", "19–40", "41–65", "65+"];
 
   const counts = d3.rollups(
     data,
@@ -48,14 +50,12 @@ export function renderAgeGroupBar({
     .nice()
     .range([height - margin.bottom, margin.top]);
 
-  // grid
   const grid = svg.append("g")
     .attr("opacity", 0.25)
     .attr("transform", `translate(${margin.left},0)`)
     .call(d3.axisLeft(y).ticks(6).tickSize(-(width - margin.left - margin.right)).tickFormat(""));
   grid.selectAll(".domain").remove();
 
-  // axes
   const xAxis = svg.append("g")
     .attr("transform", `translate(0,${height - margin.bottom})`)
     .call(d3.axisBottom(x));
@@ -63,12 +63,24 @@ export function renderAgeGroupBar({
     .attr("transform", `translate(${margin.left},0)`)
     .call(d3.axisLeft(y).ticks(6));
 
-  // style axes
   svg.selectAll(".tick text").attr("fill", "#5a6b86").style("font-size", "12px");
   svg.selectAll(".tick line").attr("stroke", "#e6eef9");
   svg.selectAll(".domain").attr("stroke", "#e6eef9");
 
-  const base = "#1f6feb";
+  const getColor = (key, isSelected, isHighlighted = false) => {
+    const baseColor = "#1f6feb";
+    
+    if (selectedCategory) {
+      if (key === selectedCategory) {
+        return isHighlighted ? d3.color(baseColor).brighter(0.2) : baseColor;
+      } else {
+        const dimColor = d3.color(baseColor).copy({opacity: 0.25});
+        return dimColor.toString();
+      }
+    }
+    
+    return isHighlighted ? d3.color(baseColor).brighter(0.15) : baseColor;
+  };
 
   const rects = svg.append("g")
     .selectAll("rect")
@@ -81,8 +93,11 @@ export function renderAgeGroupBar({
     .attr("height", 0)
     .attr("rx", 10)
     .attr("ry", 10)
-    .attr("fill", "rgba(31,111,235,0.28)")
-    .attr("stroke", "rgba(31,111,235,0.35)");
+    .attr("fill", d => getColor(d.key, selectedCategory === d.key))
+    .attr("stroke", d => d3.color(getColor(d.key, selectedCategory === d.key)).darker(0.1).toString())
+    .attr("stroke-width", 1.5)
+    .attr("opacity", d => !selectedCategory ? 1 : (d.key === selectedCategory ? 1 : 0.4))
+    .style("cursor", "pointer");
 
   rects.transition()
     .duration(650)
@@ -96,16 +111,22 @@ export function renderAgeGroupBar({
         .style("display", "block")
         .style("left", (mx + 12) + "px")
         .style("top", (my + 12) + "px")
-        .html(`<strong>AgeGroup: ${d.key}</strong>Patients: ${d.value}`);
+        .html(`<strong>Age Group: ${d.key}</strong><br/>Patients: ${d.value}`);
       d3.select(event.currentTarget)
-        .attr("fill", "rgba(18,185,129,0.28)")
-        .attr("stroke", "rgba(18,185,129,0.45)");
+        .attr("fill", getColor(d.key, selectedCategory === d.key, true))
+        .attr("stroke", d3.color(getColor(d.key, selectedCategory === d.key, true)).darker(0.2).toString());
     })
-    .on("mouseleave", (event) => {
+    .on("mouseleave", (event, d) => {
       tooltip.style("display", "none");
       d3.select(event.currentTarget)
-        .attr("fill", "rgba(31,111,235,0.28)")
-        .attr("stroke", "rgba(31,111,235,0.35)");
+        .attr("fill", getColor(d.key, selectedCategory === d.key))
+        .attr("stroke", d3.color(getColor(d.key, selectedCategory === d.key)).darker(0.1).toString());
+    })
+    .on("click", (event, d) => {
+      const next = (selectedCategory === d.key) ? null : d.key;
+      if (onSelectCategory) {
+        onSelectCategory(next);
+      }
     });
 
   svg.append("text")
@@ -114,7 +135,7 @@ export function renderAgeGroupBar({
     .attr("font-weight", 900)
     .attr("font-size", 13)
     .attr("fill", "#0b1b33")
-    .text("Age Groups");
+    .text("Number of Patients");
 
   svg.append("text")
     .attr("x", (margin.left + width - margin.right) / 2)
@@ -123,7 +144,7 @@ export function renderAgeGroupBar({
     .attr("font-size", 12)
     .attr("opacity", 0.85)
     .attr("fill", "#5a6b86")
-    .text("AgeGroup");
+    .text("Age Group");
 }
 
 export function renderGenderDonut({
@@ -148,7 +169,7 @@ export function renderGenderDonut({
       .style("padding", "16px")
       .style("color", "#5a6b86")
       .style("font-weight", "700")
-      .text("Aucune donnée Gender disponible.");
+      .text("No Gender data available.");
     return;
   }
 
@@ -163,14 +184,14 @@ export function renderGenderDonut({
   const g = svg.append("g")
     .attr("transform", `translate(${width / 2},${height / 2})`);
 
- const color = d3.scaleOrdinal()
-  .domain(["Male", "Female", "Other", "Unknown"])
-  .range([
-    "#1f6feb",   // Male → bleu
-    "#e83e8c",   // Female → rose
-    "#9aa4b2",   // Other → gris
-    "#cbd5e1"    // Unknown → gris clair
-  ]);
+  const color = d3.scaleOrdinal()
+    .domain(["Male", "Female", "Other", "Unknown"])
+    .range([
+      "#1f6feb",
+      "#e83e8c",
+      "#9aa4b2",
+      "#cbd5e1"
+    ]);
 
   const pie = d3.pie().value(d => d.value);
   const arc = d3.arc().innerRadius(r * 0.62).outerRadius(r);
@@ -192,11 +213,10 @@ export function renderGenderDonut({
         .style("display", "block")
         .style("left", (mx + 12) + "px")
         .style("top", (my + 12) + "px")
-        .html(`<strong>${d.data.key}</strong>Patients: ${d.data.value}`);
+        .html(`<strong>${d.data.key}</strong><br/>Patients: ${d.data.value}`);
     })
     .on("mouseleave", () => tooltip.style("display", "none"));
 
-  // centre label
   const total = d3.sum(counts, d => d.value);
   g.append("text")
     .attr("text-anchor", "middle")
@@ -204,7 +224,7 @@ export function renderGenderDonut({
     .attr("font-weight", 950)
     .attr("font-size", 22)
     .attr("fill", "#0b1b33")
-    .text(total.toLocaleString("fr-FR"));
+    .text(total.toLocaleString("en-US"));
 
   g.append("text")
     .attr("text-anchor", "middle")
@@ -213,7 +233,6 @@ export function renderGenderDonut({
     .attr("fill", "#5a6b86")
     .text("patients");
 
-  // Legend (simple)
   const legend = svg.append("g")
     .attr("transform", `translate(18,18)`);
 

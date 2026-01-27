@@ -1,5 +1,4 @@
 function getBilling(row) {
-  // Ton preprocess a déjà créé BillingAmount (number ou null)
   const v = row.BillingAmount;
   return (typeof v === "number" && Number.isFinite(v)) ? v : null;
 }
@@ -14,7 +13,6 @@ export function renderBillingHistogram({
 
   const tooltip = container.append("div").attr("class", "d3-tooltip");
 
-  // Extract numbers
   const values = data
     .map(getBilling)
     .filter(v => v !== null);
@@ -24,7 +22,7 @@ export function renderBillingHistogram({
       .style("padding", "16px")
       .style("color", "#5a6b86")
       .style("font-weight", "700")
-      .text("Aucune donnée BillingAmount disponible.");
+      .text("No BillingAmount data available.");
     return;
   }
 
@@ -52,7 +50,6 @@ export function renderBillingHistogram({
     .nice()
     .range([height - margin.bottom, margin.top]);
 
-  // Grid
   const grid = svg.append("g")
     .attr("opacity", 0.25)
     .attr("transform", `translate(${margin.left},0)`)
@@ -60,7 +57,6 @@ export function renderBillingHistogram({
 
   grid.selectAll(".domain").remove();
 
-  // Axes
   const xAxis = svg.append("g")
     .attr("transform", `translate(0,${height - margin.bottom})`)
     .call(d3.axisBottom(x).ticks(6).tickFormat(d3.format("~s")));
@@ -69,7 +65,6 @@ export function renderBillingHistogram({
     .attr("transform", `translate(${margin.left},0)`)
     .call(d3.axisLeft(y).ticks(6));
 
-  // Style axes
   svg.selectAll(".tick text")
     .attr("fill", "#5a6b86")
     .style("font-size", "12px");
@@ -80,7 +75,6 @@ export function renderBillingHistogram({
   svg.selectAll(".domain")
     .attr("stroke", "#e6eef9");
 
-  // Bars
   const bars = svg.append("g");
 
   const rects = bars.selectAll("rect")
@@ -102,7 +96,6 @@ export function renderBillingHistogram({
     .attr("y", d => y(d.length))
     .attr("height", d => y(0) - y(d.length));
 
-  // Hover
   rects
     .on("mousemove", (event, d) => {
       const [mx, my] = d3.pointer(event, container.node());
@@ -112,7 +105,7 @@ export function renderBillingHistogram({
         .style("left", (mx + 12) + "px")
         .style("top", (my + 12) + "px")
         .html(
-          `<strong>Billing range</strong>
+          `<strong>Billing range</strong><br/>
            ${fmt(d.x0)} → ${fmt(d.x1)}<br/>
            Patients: ${d.length}`
         );
@@ -127,7 +120,6 @@ export function renderBillingHistogram({
         .attr("stroke", "rgba(31,111,235,0.35)");
     });
 
-  // Labels
   svg.append("text")
     .attr("x", margin.left)
     .attr("y", 14)
@@ -153,5 +145,5 @@ export function renderBillingHistogram({
     .attr("font-size", 12)
     .attr("opacity", 0.85)
     .attr("fill", "#5a6b86")
-    .text("Nombre de patients");
+    .text("Number of Patients");
 }

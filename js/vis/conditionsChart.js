@@ -1,11 +1,9 @@
 function getConditionField(d) {
-  // Adapte à ton CSV si besoin
   return d["Medical Condition"] ?? d.MedicalCondition ?? d.medical_condition ?? d.Condition ?? "Unknown";
 }
 
 function buildStackData(data, topN = 10) {
-  // On agrège par condition + TestResults
-  const map = new Map(); // condition -> { Normal, Abnormal, Inconclusive, total }
+  const map = new Map();
 
   for (const row of data) {
     const cond = String(getConditionField(row) ?? "Unknown").trim() || "Unknown";
@@ -51,7 +49,6 @@ export function renderConditionsStackedBar({
     .attr("width", width)
     .attr("height", height);
 
-  // Échelles
   const y = d3.scaleBand()
     .domain(stackData.map(d => d.Condition))
     .range([margin.top, height - margin.bottom])
@@ -62,14 +59,14 @@ export function renderConditionsStackedBar({
     .nice()
     .range([margin.left, width - margin.right]);
 
-  // Couleurs (clair bleu/vert + neutre)
+  // NEW COLORS - matching testResultsChart
   const colors = new Map([
-    ["Normal", "#12b981"],        // vert
-    ["Abnormal", "#ef4444"],      // rouge
-    ["Inconclusive", "#f59e0b"]   // orange
+    ["Normal", "#06b6d4"],      // Indigo
+    ["Abnormal", "#f43f5e"],    // Pink
+    ["Inconclusive", "#94a3b8"] // Purple
   ]);
 
-  // Grille légère
+
   const grid = svg.append("g")
     .attr("opacity", 0.25)
     .attr("transform", `translate(0,${height - margin.bottom})`)
@@ -77,7 +74,6 @@ export function renderConditionsStackedBar({
 
   grid.selectAll(".domain").remove();
 
-  // Axes
   const xAxis = svg.append("g")
     .attr("transform", `translate(0,${height - margin.bottom})`)
     .call(d3.axisBottom(x).ticks(5).tickFormat(d3.format("~s")));
@@ -86,12 +82,10 @@ export function renderConditionsStackedBar({
     .attr("transform", `translate(${margin.left},0)`)
     .call(d3.axisLeft(y));
 
-  // Ajuster la taille du texte des conditions pour éviter le débordement
   yAxis.selectAll("text")
     .style("font-size", "11px")
     .attr("dx", "-0.5em");
 
-  // Style axes
   svg.selectAll(".tick text")
     .attr("fill", "#5a6b86")
     .style("font-size", "12px");
@@ -102,7 +96,6 @@ export function renderConditionsStackedBar({
   svg.selectAll(".domain")
     .attr("stroke", "#e6eef9");
 
-  // Stack
   const stacked = d3.stack().keys(keys)(stackData);
 
   const groups = svg.append("g")
@@ -128,7 +121,6 @@ export function renderConditionsStackedBar({
     .duration(650)
     .attr("width", d => x(d.v[1]) - x(d.v[0]));
 
-  // Tooltip
   svg.selectAll("rect")
     .on("mousemove", (event, d) => {
       const [mx, my] = d3.pointer(event, container.node());
@@ -137,14 +129,13 @@ export function renderConditionsStackedBar({
         .style("left", (mx + 12) + "px")
         .style("top", (my + 12) + "px")
         .html(
-          `<strong>${d.data.Condition}</strong>
+          `<strong>${d.data.Condition}</strong><br/>
            ${d.key}: ${d.data[d.key]}<br/>
            Total: ${d.data.total}`
         );
     })
     .on("mouseleave", () => tooltip.style("display", "none"));
 
-  // Titre axe X
   svg.append("text")
     .attr("x", (margin.left + width - margin.right) / 2)
     .attr("y", height - 10)
@@ -152,9 +143,8 @@ export function renderConditionsStackedBar({
     .attr("font-size", 12)
     .attr("opacity", 0.8)
     .attr("fill", "#5a6b86")
-    .text("Nombre de patients");
+    .text("Number of Patients");
 
-  // Légende simple
   const legend = svg.append("g")
     .attr("transform", `translate(${margin.left},${margin.top - 6})`);
 

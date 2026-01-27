@@ -8,50 +8,61 @@ import { renderAgeGroupBar, renderGenderDonut } from "./vis/demographicsCharts.j
 import { renderHospitalMap } from "./vis/mapChart.js";
 
 let fullData = [];
-let selectedHospital = null;
+
+// Centralized filter state
+const state = {
+  selectedHospital: null,
+  selectedAgeGroup: null,
+  selectedTestResult: null
+};
+
+// ---------- Apply Filters ----------
+function applyFilters(fullData, state) {
+  let filtered = fullData;
+  
+  if (state.selectedAgeGroup)
+    filtered = filtered.filter(d => d.AgeGroup === state.selectedAgeGroup);
+  
+  if (state.selectedTestResult)
+    filtered = filtered.filter(d => d.TestResults === state.selectedTestResult);
+  
+  if (state.selectedHospital)
+    filtered = filtered.filter(d => d.Hospital === state.selectedHospital);
+  
+  return filtered;
+}
 
 // ---------- Update Hospital Indicator ----------
 function updateHospitalIndicator() {
-  // Header indicator
   const indicator = document.getElementById("hospital-indicator");
   const nameDisplay = document.getElementById("hospital-name-display");
-  
-  // Sidebar indicator
   const sidebarInfo = document.getElementById("selected-hospital-info");
   const noFilterInfo = document.getElementById("no-filter-info");
   const sidebarName = document.getElementById("current-hospital-name");
   
-  if (selectedHospital) {
-    // Show in header with animation
+  if (state.selectedHospital) {
     if (indicator && nameDisplay) {
       indicator.style.display = "flex";
       indicator.style.alignItems = "center";
       indicator.style.gap = "8px";
-      nameDisplay.textContent = selectedHospital;
-      
-      // Add pulse animation
+      nameDisplay.textContent = state.selectedHospital;
       indicator.style.animation = "pulse 0.5s ease-in-out";
       setTimeout(() => {
         indicator.style.animation = "";
       }, 500);
     }
     
-    // Show in sidebar with animation
     if (sidebarInfo && noFilterInfo && sidebarName) {
       sidebarInfo.style.display = "block";
       noFilterInfo.style.display = "none";
-      sidebarName.textContent = selectedHospital;
-      
-      // Add slide animation
+      sidebarName.textContent = state.selectedHospital;
       sidebarInfo.style.animation = "fadeInUp 0.4s ease-out";
     }
   } else {
-    // Hide in header
     if (indicator) {
       indicator.style.display = "none";
     }
     
-    // Hide in sidebar
     if (sidebarInfo && noFilterInfo) {
       sidebarInfo.style.display = "none";
       noFilterInfo.style.display = "block";
@@ -60,21 +71,51 @@ function updateHospitalIndicator() {
   }
 }
 
-// ---------- Apply Filters ----------
-function applyFilters() {
-  let filtered = fullData;
-
+// ---------- Update Age Group Indicator ----------
+function updateAgeGroupIndicator() {
+  const ageInfo = document.getElementById("selected-age-info");
+  const noAgeInfo = document.getElementById("no-age-info");
+  const ageName = document.getElementById("current-age-name");
   
-  if (selectedHospital) {
-    filtered = filtered.filter(d => d.Hospital === selectedHospital);
+  if (state.selectedAgeGroup) {
+    if (ageInfo && noAgeInfo && ageName) {
+      ageInfo.style.display = "block";
+      noAgeInfo.style.display = "none";
+      ageName.textContent = state.selectedAgeGroup;
+      ageInfo.style.animation = "fadeInUp 0.4s ease-out";
+    }
+  } else {
+    if (ageInfo && noAgeInfo) {
+      ageInfo.style.display = "none";
+      noAgeInfo.style.display = "block";
+    }
   }
+}
+
+// ---------- Update Test Result Indicator ----------
+function updateTestResultIndicator() {
+  const testInfo = document.getElementById("selected-test-info");
+  const noTestInfo = document.getElementById("no-test-info");
+  const testName = document.getElementById("current-test-name");
   
-  return filtered;
+  if (state.selectedTestResult) {
+    if (testInfo && noTestInfo && testName) {
+      testInfo.style.display = "block";
+      noTestInfo.style.display = "none";
+      testName.textContent = state.selectedTestResult;
+      testInfo.style.animation = "fadeInUp 0.4s ease-out";
+    }
+  } else {
+    if (testInfo && noTestInfo) {
+      testInfo.style.display = "none";
+      noTestInfo.style.display = "block";
+    }
+  }
 }
 
 // ---------- Format Number ----------
 function formatNumber(num) {
-  return new Intl.NumberFormat('fr-FR').format(Math.round(num));
+  return new Intl.NumberFormat('en-US').format(Math.round(num));
 }
 
 // ---------- Update KPIs with Animation ----------
@@ -83,16 +124,14 @@ function updateKPIs(filtered) {
   const billingAvg = d3.mean(filtered, d => d.BillingAmount) || 0;
   const stayAvg = d3.mean(filtered, d => d.LengthOfStay) || 0;
 
-  // Animate numbers
   animateValue("main-patients", 0, filtered.length, 800);
   animateValue("main-normal", 0, testResults.get("Normal") || 0, 800);
   animateValue("main-abnormal", 0, testResults.get("Abnormal") || 0, 800);
   animateValue("main-inconclusive", 0, testResults.get("Inconclusive") || 0, 800);
   
   document.getElementById("main-billing").textContent = `$${formatNumber(billingAvg)}`;
-  document.getElementById("main-stay").textContent = `${stayAvg.toFixed(1)} jours`;
+  document.getElementById("main-stay").textContent = `${stayAvg.toFixed(1)} days`;
   
-  // Update sidebar KPIs
   document.getElementById("kpi-total").textContent = formatNumber(fullData.length);
   document.getElementById("kpi-rows").textContent = formatNumber(filtered.length);
 }
@@ -137,8 +176,8 @@ function showLoading() {
     ">
       <div style="text-align: center; color: white;">
         <div style="font-size: 48px; margin-bottom: 20px; animation: bounce 1s infinite;">📊</div>
-        <div style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">Chargement des données</div>
-        <div style="font-size: 14px; opacity: 0.7;">Préparation du tableau de bord...</div>
+        <div style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">Loading Data</div>
+        <div style="font-size: 14px; opacity: 0.7;">Preparing dashboard...</div>
       </div>
     </div>
   `;
@@ -157,23 +196,22 @@ function hideLoading() {
 function renderAll() {
   if (!fullData || !fullData.length) return;
   
-  const filtered = applyFilters();
+  const filtered = applyFilters(fullData, state);
   
-  // Update indicators
   updateHospitalIndicator();
+  updateAgeGroupIndicator();
+  updateTestResultIndicator();
   updateKPIs(filtered);
 
   try {
-    // 1. Render Map
     renderHospitalMap({
       data: fullData,
       containerId: "map-main",
-      selectedHospital,
+      selectedHospital: state.selectedHospital,
       onHospitalSelect: (hospital) => {
-        selectedHospital = hospital;
+        state.selectedHospital = hospital;
         renderAll();
         
-        // Smooth scroll to KPIs
         setTimeout(() => {
           document.querySelector('.kpi-card')?.scrollIntoView({ 
             behavior: 'smooth', 
@@ -183,34 +221,37 @@ function renderAll() {
       }
     });
 
-    // 2. Render Test Results
     renderTestResultsChart({
       data: filtered,
       containerSelector: "#chart-main-test-results",
-      selectedCategory: null,
-      onSelectCategory: () => {}
+      selectedCategory: state.selectedTestResult,
+      onSelectCategory: (category) => {
+        state.selectedTestResult = category;
+        renderAll();
+      }
     });
 
-    // 3. Render Age Groups
     renderAgeGroupBar({
       data: filtered,
-      containerSelector: "#chart-main-age"
+      containerSelector: "#chart-main-age",
+      selectedCategory: state.selectedAgeGroup,
+      onSelectCategory: (category) => {
+        state.selectedAgeGroup = category;
+        renderAll();
+      }
     });
 
-    // 4. Render Conditions
     renderConditionsStackedBar({
       data: filtered,
       containerSelector: "#chart-main-conditions",
       topN: 10
     });
 
-    // 5. Render Gender
     renderGenderDonut({
       data: filtered,
       containerSelector: "#chart-main-gender"
     });
 
-    // 6. Render Billing
     renderBillingHistogram({
       data: filtered,
       containerSelector: "#chart-main-billing",
@@ -220,7 +261,6 @@ function renderAll() {
   } catch (e) {
     console.error("❌ Render error:", e);
     
-    // Show error notification
     const errorDiv = document.createElement('div');
     errorDiv.innerHTML = `
       <div style="
@@ -236,7 +276,7 @@ function renderAll() {
         animation: slideInRight 0.3s ease-out;
         font-weight: 600;
       ">
-        ⚠️ Erreur de rendu: ${e.message}
+        ⚠️ Rendering error: ${e.message}
       </div>
     `;
     document.body.appendChild(errorDiv);
@@ -249,24 +289,24 @@ async function run() {
   try {
     showLoading();
     
-    console.log("⏳ Chargement du CSV...");
+    console.log("⏳ Loading CSV...");
     const raw = await loadHealthcareCSV("./data/healthcare.csv");
 
-    console.log("⏳ Prétraitement...");
+    console.log("⏳ Preprocessing...");
     const { data, stats } = preprocessHealthcare(raw);
     fullData = data;
 
-    console.log(`✅ ${fullData.length} lignes chargées`);
+    console.log(`✅ ${fullData.length} rows loaded`);
     console.log("📊 Stats:", stats);
 
-    // Reset button
     const btnReset = document.getElementById("btn-reset-main");
     if (btnReset) {
       btnReset.addEventListener("click", () => {
-        selectedHospital = null;
+        state.selectedHospital = null;
+        state.selectedAgeGroup = null;
+        state.selectedTestResult = null;
         renderAll();
         
-        // Add ripple effect
         btnReset.style.transform = "scale(0.95)";
         setTimeout(() => {
           btnReset.style.transform = "";
@@ -274,11 +314,9 @@ async function run() {
       });
     }
 
-    // Initial render
     hideLoading();
     renderAll();
     
-    // Show success notification
     const successDiv = document.createElement('div');
     successDiv.innerHTML = `
       <div style="
@@ -294,7 +332,7 @@ async function run() {
         animation: slideInRight 0.3s ease-out;
         font-weight: 600;
       ">
-        ✅ Dashboard chargé avec succès!
+        ✅ Dashboard loaded successfully!
       </div>
     `;
     document.body.appendChild(successDiv);
@@ -305,9 +343,8 @@ async function run() {
 
   } catch (err) {
     hideLoading();
-    console.error("❌ Erreur:", err);
+    console.error("❌ Error:", err);
     
-    // Show error modal
     const errorModal = document.createElement('div');
     errorModal.innerHTML = `
       <div style="
@@ -334,10 +371,10 @@ async function run() {
         ">
           <div style="font-size: 64px; margin-bottom: 20px;">⚠️</div>
           <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 12px; color: #ef4444;">
-            Erreur de Chargement
+            Loading Error
           </h2>
           <p style="color: #64748b; margin-bottom: 24px;">
-            ${err.message || "Impossible de charger les données"}
+            ${err.message || "Unable to load data"}
           </p>
           <button onclick="location.reload()" style="
             padding: 12px 32px;
@@ -349,7 +386,7 @@ async function run() {
             cursor: pointer;
             font-size: 14px;
           ">
-            🔄 Réessayer
+            🔄 Retry
           </button>
         </div>
       </div>
@@ -358,7 +395,6 @@ async function run() {
   }
 }
 
-// Add CSS animations
 const style = document.createElement('style');
 style.textContent = `
   @keyframes fadeIn {
@@ -389,6 +425,17 @@ style.textContent = `
   @keyframes pulse {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.05); }
+  }
+  
+  @keyframes fadeInUp {
+    from { 
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to { 
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 `;
 document.head.appendChild(style);
